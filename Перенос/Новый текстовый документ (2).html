@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация — Система оформления заказа обуви</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+        }
+
+        /* Контейнер экрана авторизации */
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #ffffff;
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 420px;
+        }
+
+        /* Логотип компании-заказчика */
+        .auth-logo {
+            width: 80px;
+            height: 80px;
+            background-color: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            border: 2px dashed #ccc;
+            color: #888;
+            font-size: 12px;
+            text-align: center;
+            padding: 5px;
+        }
+
+        /* Заголовок окна */
+        .auth-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        /* Форма */
+        .auth-form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-group input {
+            padding: 12px 14px;
+            font-size: 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        .form-group input.error {
+            border-color: #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+        }
+
+        /* Сообщение об ошибке */
+        .error-message {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background-color: #fdecea;
+            border: 1px solid #f5c6cb;
+            border-radius: 6px;
+            color: #c0392b;
+            font-size: 13px;
+        }
+
+        .error-message.visible {
+            display: flex;
+        }
+
+        .error-message .icon {
+            font-size: 16px;
+        }
+
+        /* Кнопка входа */
+        .btn-login {
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            background-color: #4a90e2;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn-login:hover {
+            background-color: #357abd;
+        }
+
+        .btn-login:active {
+            background-color: #2c6aa0;
+        }
+
+        /* Визуальная подсказка под полем */
+        .input-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        /* ===== Секция приветствия (отображается после "входа") ===== */
+        /* В реальном приложении этот блок показывается вместо формы.
+           Здесь для визуализации он скрыт. */
+        .welcome-screen {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background-color: #4a90e2;
+            color: #fff;
+        }
+
+        .welcome-header .app-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+        }
+
+        .user-info .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: #fff;
+            color: #4a90e2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .welcome-body {
+            padding: 40px;
+            text-align: center;
+            color: #555;
+        }
+
+        .welcome-body h2 {
+            font-size: 22px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .welcome-body p {
+            font-size: 15px;
+            color: #777;
+        }
+
+        /* Кнопки демонстрации (для переключения между состояниями) */
+        .demo-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .demo-toggle button {
+            padding: 10px 16px;
+            font-size: 13px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background-color: #333;
+            color: #fff;
+            opacity: 0.8;
+        }
+
+        .demo-toggle button:hover {
+            opacity: 1;
+        }
+
+        /* Скрытие элементов */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ЭКРАН АВТОРИЗАЦИИ ===== -->
+    <div class="auth-container" id="authScreen">
+        <!-- Логотип (из ресурсов) -->
+        <div class="auth-logo">
+            Логотип
+        </div>
+
+        <!-- Заголовок окна (страницы) -->
+        <h1 class="auth-title">Вход в систему</h1>
+        <p class="auth-subtitle">Система оформления заказа обуви</p>
+
+        <!-- Форма авторизации -->
+        <form class="auth-form" onsubmit="event.preventDefault();">
+            <div class="form-group">
+                <label for="login">Логин</label>
+                <input 
+                    type="text" 
+                    id="login" 
+                    name="login" 
+                    placeholder="Введите логин" 
+                    autocomplete="username"
+                    required
+                >
+                <span class="input-hint">Введите логин из списка пользователей системы</span>
+            </div>
+
+            <!-- Сообщение об ошибке (скрыто по умолчанию) -->
+            <div class="error-message" id="errorMessage">
+                <span class="icon">⚠️</span>
+                <span>Пользователь с таким логином не найден. Проверьте правильность ввода.</span>
+            </div>
+
+            <!-- Кнопка входа -->
+            <button type="submit" class="btn-login">Войти</button>
+        </form>
+    </div>
+
+    <!-- ===== ЭКРАН ПОСЛЕ УСПЕШНОГО ВХОДА (демонстрация) ===== -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-header">
+            <div class="app-name">Система оформления заказа обуви</div>
+            <div class="user-info">
+                <span>Иванов Иван Иванович</span>
+                <div class="avatar">И</div>
+            </div>
+        </div>
+        <div class="welcome-body">
+            <h2>Добро пожаловать!</h2>
+            <p>Вы успешно авторизовались в системе.</p>
+        </div>
+    </div>
+
+    <!-- ===== ПЕРЕКЛЮЧАТЕЛЬ ДЛЯ ДЕМОНСТРАЦИИ ===== -->
+    <div class="demo-toggle">
+        <button onclick="showAuth()">Показать вход</button>
+        <button onclick="showWelcome()">Показать после входа</button>
+    </div>
+
+    <script>
+        // Простая визуализация без реальной логики
+        function showAuth() {
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('errorMessage').classList.remove('visible');
+            document.getElementById('login').classList.remove('error');
+        }
+
+        function showWelcome() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.getElementById('welcomeScreen').style.display = 'flex';
+        }
+
+        // Демонстрация сообщения об ошибке (для визуализации)
+        document.getElementById('login').addEventListener('input', function() {
+            const errorMsg = document.getElementById('errorMessage');
+            const input = this;
+            
+            // Простая имитация: если логин не "admin", показываем ошибку
+            if (input.value.length > 0 && input.value.toLowerCase() !== 'admin') {
+                errorMsg.classList.add('visible');
+                input.classList.add('error');
+            } else {
+                errorMsg.classList.remove('visible');
+                input.classList.remove('error');
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог товаров — Система оформления заказа обуви</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ============ ШАПКА ============ */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #ffffff;
+            padding: 12px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            background-color: #e8f0fe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .header-subtitle {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info .user-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .user-info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #4a90e2;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            user-select: none;
+        }
+
+        /* ============ ПАНЕЛЬ УПРАВЛЕНИЯ ============ */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 20px 24px 8px 24px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1 1 300px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 14px 10px 38px;
+            font-size: 14px;
+            border: 1px solid #d0d7e2;
+            border-radius: 8px;
+            background-color: #fff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+        }
+
+        .search-box .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 15px;
+            pointer-events: none;
+        }
+
+        .toolbar select {
+            padding: 10px 14px;
+            font-size: 14px;
+            border: 1px solid #d0d7e2;
+            border-radius: 8px;
+            background-color: #fff;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .toolbar select:focus {
+            border-color: #4a90e2;
+        }
+
+        .toolbar .label {
+            font-size: 13px;
+            color: #666;
+            margin-right: -6px;
+        }
+
+        /* ============ СПИСОК ТОВАРОВ ============ */
+        .catalog {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 12px 24px 80px 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Карточка товара (горизонтальная) */
+        .product-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 14px 18px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+            border: 1px solid #eceff4;
+            transition: box-shadow 0.2s, transform 0.15s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        /* Подсветка светло-красным, если доступно ≤ 3 шт. */
+        .product-card.low-stock {
+            background-color: #fdecea;
+            border-color: #f5c6cb;
+        }
+
+        /* Изображение */
+        .product-image {
+            width: 90px;
+            height: 90px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            background-color: #f0f2f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: #b0b8c4;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Информация о товаре */
+        .product-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .product-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c7a4b;
+            white-space: nowrap;
+        }
+
+        .product-category {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .product-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .product-meta .quantity {
+            font-weight: 500;
+        }
+
+        .product-meta .quantity.many {
+            color: #2c7a4b;
+        }
+
+        .product-meta .quantity.few {
+            color: #c0392b;
+        }
+
+        /* ============ НИЖНЯЯ ПАНЕЛЬ ============ */
+        .footer-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            background-color: #ffffff;
+            border-top: 1px solid #e5e9f0;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.04);
+            z-index: 10;
+        }
+
+        .footer-bar .status {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-secondary {
+            background-color: #eef1f6;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e7ef;
+        }
+
+        .btn-primary {
+            background-color: #4a90e2;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: #357abd;
+        }
+
+        /* ============ АДАПТИВ ============ */
+        @media (max-width: 640px) {
+            .product-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .product-image {
+                width: 100%;
+                height: 160px;
+            }
+
+            .product-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-title {
+                font-size: 15px;
+            }
+
+            .header-subtitle {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ ШАПКА ============ -->
+    <header class="header">
+        <div class="header-left">
+            <div class="header-logo">👟</div>
+            <div>
+                <div class="header-title">Система оформления заказа обуви</div>
+                <div class="header-subtitle">Каталог товаров</div>
+            </div>
+        </div>
+        <div class="user-info">
+            <span class="user-name">Иванов Иван Иванович</span>
+            <div class="avatar">И</div>
+        </div>
+    </header>
+
+    <!-- ============ ПАНЕЛЬ УПРАВЛЕНИЯ ============ -->
+    <div class="toolbar">
+        <!-- Поиск -->
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="Поиск по наименованию и описанию...">
+        </div>
+
+        <!-- Фильтр по категории -->
+        <span class="label">Категория:</span>
+        <select id="categoryFilter">
+            <option value="all">Все категории</option>
+            <option value="Кроссовки">Кроссовки</option>
+            <option value="Туфли">Туфли</option>
+            <option value="Ботинки">Ботинки</option>
+            <option value="Сандалии">Сандалии</option>
+            <option value="Сапоги">Сапоги</option>
+        </select>
+
+        <!-- Сортировка по цене -->
+        <span class="label">Сортировка:</span>
+        <select id="sortFilter">
+            <option value="default">По умолчанию</option>
+            <option value="price-asc">Цена: по возрастанию</option>
+            <option value="price-desc">Цена: по убыванию</option>
+        </select>
+    </div>
+
+    <!-- ============ КАТАЛОГ ТОВАРОВ ============ -->
+    <main class="catalog" id="catalog">
+
+        <!-- Товар 1 -->
+        <div class="product-card" data-category="Кроссовки" data-price="5990" data-stock="12">
+            <div class="product-image">👟</div>
+            <div class="product-info">
+                <div class="product-header">
+                    <span class="product-name">Кроссовки Nike Air Max</span>
+                    <span class="product-price">5 990 ₽</span>
+                </div>
+                <div class="product-category">Кроссовки</div>
+                <div class="product-meta">
+                    <span>Производство: Nike</span>
+                    <span>Состав: Кожа, текстиль</span>
+                    <span class="quantity many">Количество: много</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Товар 2 — мало на складе, подсветка -->
+        <div class="product-card low-stock" data-category="Туфли" data-price="8490" data-stock="2">
+            <div class="product-image">👞</div>
+            <div class="product-info">
+                <div class="product-header">
+                    <span class="product-name">Туфли классические Derby</span>
+                    <span class="product-price">8 490 ₽</span>
+                </div>
+                <div class="product-category">Туфли</div>
+                <div class="product-meta">
+                    <span>Производство: Ecco</span>
+                    <span>Состав: Натуральная кожа</span>
+                    <span class="quantity few">Количество: мало</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Товар 3 -->
+        <div class="product-card" data-category="Ботинки" data-price="12490" data-stock="8">
+            <div class="product-image">🥾</div>
+            <div class="product-info">
+                <div class="product-header">
+                    <span class="product-name">Ботинки зимние Timberland</span>
+                    <span class="product-price">12 490 ₽</span>
+                </div>
+                <div class="product-category">Ботинки</div>
+                <div class="product-meta">
+                    <span>Производство: Timberland</span>
+                    <span>Состав: Кожа, мех</span>
+                    <span class="quantity many">Количество: много</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Товар 4 — мало на складе -->
+        <div class="product-card low-stock" data-category="Сандалии" data-price="3290" data-stock="3">
+            <div class="product-image">🩴</div>
+            <div class="product-info">
+                <div class="product-header">
+                    <span class="product-name">Сандалии летние Comfort</span>
+                    <span class="product-price">3 290 ₽</span>
+                </div>
+                <div class="product-category">Сандалии</div>
+                <div class="product-meta">
+                    <span>Производство: Rieker</span>
+                    <span>Состав: Экокожа</span>
+                    <span class="quantity few">Количество: мало</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Товар 5 -->
+        <div class="product-card" data-category="Сапоги" data-price="15990" data-stock="6">
+            <div class="product-image">👢</div>
+            <div class="product-info">
+                <div class="product-header">
+                    <span class="product-name">Сапоги женские замша</span>
+                    <span class="product-price">15 990 ₽</span>
+                </div>
+                <div class="product-category">Сапоги</div>
+                <div class="product-meta">
+                    <span>Производство: Baldinini</span>
+                    <span>Состав: Замша</span>
+                    <span class="quantity many">Количество: много</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Товар 6 -->
+        <div class="product-card" data-category="Кроссовки" data-price="4490" data-stock="15">
+            <div class="product-image">👟</div>
+            <div class="product-info">
+                <div class="product-header">
+                    <span class="product-name">Кроссовки беговые RunFast</span>
+                    <span class="product-price">4 490 ₽</span>
+                </div>
+                <div class="product-category">Кроссовки</div>
+                <div class="product-meta">
+                    <span>Производство: Adidas</span>
+                    <span>Состав: Сетка, резина</span>
+                    <span class="quantity many">Количество: много</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ============ НИЖНЯЯ ПАНЕЛЬ ============ -->
+    <footer class="footer-bar">
+        <span class="status">Показано товаров: <b id="countVisible">6</b></span>
+        <div>
+            <button class="btn btn-secondary" onclick="alert('Возврат на предыдущий экран')">Назад</button>
+            <button class="btn btn-primary" onclick="alert('Переход к оформлению заказа')">Оформить заказ</button>
+        </div>
+    </footer>
+
+    <script>
+        // Простая визуализация без реальной логики.
+        // Все действия — заглушки. Полноценная логика реализуется в WPF/C#.
+
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const sortFilter = document.getElementById('sortFilter');
+        const catalog = document.getElementById('catalog');
+        const countVisible = document.getElementById('countVisible');
+
+        // Демонстрация подсчёта видимых карточек
+        function updateCount() {
+            const visible = catalog.querySelectorAll('.product-card:not([style*="display: none"])').length;
+            countVisible.textContent = visible;
+        }
+
+        // Заглушка: клик по карточке
+        catalog.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const name = card.querySelector('.product-name').textContent;
+                alert('Открытие формы просмотра: ' + name);
+            });
+        });
+
+        // Заглушки для фильтров (визуально работают, но без реальной фильтрации данных)
+        searchInput.addEventListener('input', updateCount);
+        categoryFilter.addEventListener('change', updateCount);
+        sortFilter.addEventListener('change', updateCount);
+
+        updateCount();
+    </script>
+
+</body>
+</html>
