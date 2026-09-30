@@ -46,6 +46,7 @@ namespace MiracleShoe.Pages
                    roleName = x.Role.Role1
                }).FirstOrDefaultAsync();
 
+
             if (user != null)
             {
                 User.Instance.SetUserData(user);

@@ -14,6 +14,7 @@ public partial class Order
     public int Quantity { get; set; }
 
     public DateOnly? OrderDate { get; set; }
+    public int? OrderBasket { get; set; }
 
     public virtual ProductsStock ProductStock { get; set; } = null!;
 

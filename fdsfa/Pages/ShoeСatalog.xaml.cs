@@ -31,7 +31,7 @@ namespace MiracleShoe.Pages
 
         bool isQuest = false;
         bool isLoaded = false;
-        UserData? user = new UserData();
+        UserData? user;
 
         MiracleShoeDbContext context = new MiracleShoeDbContext();
         List<DataGridCatalog> catalog = new List<DataGridCatalog>();
@@ -144,8 +144,6 @@ namespace MiracleShoe.Pages
 
             linkGrid = dataGridMain;
 
-
-
             CreateListProducts();
 
         }
@@ -158,8 +156,9 @@ namespace MiracleShoe.Pages
         {
             
             user = User.Instance.GetUserData();
-            if (user == null)
+            if (user.name == null)
             {
+                MessageBox.Show("");
                 userNameTB.Visibility = Visibility.Collapsed;
                 userRoleTB.Visibility = Visibility.Collapsed;
                 userName = "Гость";

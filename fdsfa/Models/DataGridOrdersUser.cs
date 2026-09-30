@@ -15,5 +15,6 @@ namespace MiracleShoe.Models
         public List<int> orderId { get; set; }
         public List<int> productSockId { get; set; }
         public List<int> quntity {  get; set; }
+        public int? orderBasket {  get; set; } 
     }
 }

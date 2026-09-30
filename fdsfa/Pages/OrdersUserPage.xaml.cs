@@ -29,6 +29,7 @@ namespace MiracleShoe.Pages
         public string userRole { get; set; }
         public List<OrdersUserData> orders { get; set; }
         UserData user;
+        UserData? addOrderUser;
         MiracleShoeDbContext context = new MiracleShoeDbContext();
         public OrdersUserPage()
         {
@@ -39,6 +40,7 @@ namespace MiracleShoe.Pages
             dataGridMain.ItemsSource = orders;
 
             user = User.Instance.GetUserData();
+            addOrderUser = AddOrderUser.Instance.GetUserData();
             userName = $"{user.name} {user.surname} {user.patronymic}";
             userRole = $"{user.roleName}";
         }
@@ -78,10 +80,11 @@ namespace MiracleShoe.Pages
 
         private async void Order_Click(object sender, RoutedEventArgs e)
         {
-            var allProduct = OrdersUser.Instance.GetOrdersUser();        
+            var allProduct = OrdersUser.Instance.GetOrdersUser();
+
             List<Order> orders = new List<Order>();
 
-            var productsStocks = await context.ProductsStocks.ToListAsync();         
+            var productsStocks = await context.ProductsStocks.ToListAsync();
 
             foreach (var item in allProduct)
             {
@@ -102,24 +105,34 @@ namespace MiracleShoe.Pages
                 }
             }
 
-            await context.SaveChangesAsync();            
+            await context.SaveChangesAsync();
+            var orderBasket = await context.Orders.OrderByDescending(o => o.Id).AsNoTracking().FirstOrDefaultAsync();
+            int? number;
+            if (orderBasket == null)
+            {
+                number = 1;
+            }
+            else
+            {
+                number = orderBasket.OrderBasket + 1;
+            }
 
             foreach (var item in allProduct)
             {
                 var el = new Order()
                 {
-                    ProductStockId = item.productStockId, 
-                    UserId = user.id,                   
+                    ProductStockId = item.productStockId,
+                    UserId = (addOrderUser.id == 0) ? user.id : addOrderUser.id,
                     Quantity = item.countOrderProduct,
-                    OrderDate = DateOnly.FromDateTime(DateTime.Now)
+                    OrderDate = DateOnly.FromDateTime(DateTime.Now),
+                    OrderBasket = number
                 };
                 orders.Add(el);
             }
 
             await context.Orders.AddRangeAsync(orders);
             await context.SaveChangesAsync();
-              
-           
+
 
             OrdersUser.Instance.AllDeleteOrdersUser();
             UpdateDataGrid();

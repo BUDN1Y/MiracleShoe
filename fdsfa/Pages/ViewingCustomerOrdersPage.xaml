@@ -14,6 +14,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <Border Padding="10" Background="#D2F6E7"
@@ -64,7 +65,7 @@
 
                         <Button Content="Вернуть пользователей" Margin="10 0"
                                 Width="150" Height="50"
-                                Click="Button_Click" />
+                                Click="BackUsers_Click" />
                     </WrapPanel>
                 </Grid>
             </Border>
@@ -96,7 +97,6 @@
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition/>
-                                            <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
 
 
@@ -142,13 +142,17 @@
                                                 FontFamily="Calibri"/>
                                                     </StackPanel>
 
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="Размер: " FontSize="15" 
+                                                                   FontFamily="Calibri"/>
+
+                                                        <TextBlock Text="{Binding size}" FontSize="15" 
+                                                                   FontFamily="Calibri"/>
+                                                    </StackPanel>
+
                                                 </StackPanel>
                                             </StackPanel>
                                         </Grid>
-                                        <TextBlock Text="{Binding price}" FontSize="15" 
-                                    FontFamily="Calibri" VerticalAlignment="Center"
-                                    HorizontalAlignment="Center" Foreground="Green"
-                                    Grid.Column="2"/>
                                     </Grid>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -156,6 +160,35 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal"
+                        Margin="10">
+                
+                <Button Content="Добавить новый заказ" FontFamily="Calibri"
+                        FontSize="15" Click="AddOrder_Click"/>
+                
+                <Button Content="Удалить заказ" FontFamily="Calibri"
+                        FontSize="15" Margin="10 0 0 0"
+                        Name="deleteOrder" Click="deleteOrder_Click"/>
+
+                <Button Content="Изменить дату" Margin="10 0 0 0"
+                        FontFamily="Calibri" FontSize="15" Name="panelAdminStart" 
+                        Click="PanelAdminStart_Click" Visibility="Collapsed"/>
+
+                <StackPanel Orientation="Horizontal" Name="panelAdminEnd"
+                            Visibility="Collapsed">
+                    <TextBlock Text="Введите новую дату заказа:" FontFamily="Calibri"
+                           FontSize="15" Margin="10 0 0 0"
+                           VerticalAlignment="Center"/>
+
+                    <TextBox FontFamily="Calibri" FontSize="15"
+                         Width="200" Margin="10 0 0 0"
+                             Name="textDateNew"/>
+
+                    <Button FontFamily="Calibri" FontSize="15"
+                            Content="Принять новую дату" Margin="10 0 0 0" Click="PutNewDate_Click"/>
+                </StackPanel>
+            </StackPanel>
         </Grid>
     </Grid>
 </Page>

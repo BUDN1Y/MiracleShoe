@@ -1,4 +1,4 @@
-﻿using MiracleShoe.Models; //!
+﻿using MiracleShoe.Models; 
 using System;
 using System.Collections.Generic;
 using System.Linq;
