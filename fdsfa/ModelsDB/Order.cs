@@ -13,7 +13,7 @@ public partial class Order
 
     public int Quantity { get; set; }
 
-    public virtual ICollection<NumberOrder> NumberOrders { get; set; } = new List<NumberOrder>();
+    public DateOnly? OrderDate { get; set; }
 
     public virtual ProductsStock ProductStock { get; set; } = null!;
 

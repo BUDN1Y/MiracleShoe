@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:MiracleShoe"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" 
-        Width="800" Icon="/Resources/Чудо Обувь.png">
+        Width="800" Icon="/Resources/Чудо Обувь.png"
+        MinWidth="500" MinHeight="500">
     <Grid>
         <Frame x:Name="mainWindow" NavigationUIVisibility="Hidden"/>
     </Grid>

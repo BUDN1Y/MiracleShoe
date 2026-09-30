@@ -15,5 +15,6 @@ namespace MiracleShoe.Models
         public string patronymic { get; set; } = null!;
         public int roleId { get; set; }
         public string roleName { get; set; } = null!;
+        public string login { get; set; } = null!;
     }
 }

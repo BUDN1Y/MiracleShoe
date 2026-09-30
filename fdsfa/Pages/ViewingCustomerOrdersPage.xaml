@@ -1,0 +1,161 @@
+﻿<Page x:Class="MiracleShoe.Pages.ViewingCustomerOrdersPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:MiracleShoe.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="ViewingCustomerOrdersPage" KeepAlive="False">
+
+
+    <Grid>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+
+            <Border Padding="10" Background="#D2F6E7"
+             Grid.Row="0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition  Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+
+                    <!--Иконка-->
+                    <Border HorizontalAlignment="Left" Width="80" 
+                            Height="80" BorderThickness="1" 
+                            BorderBrush="Black" CornerRadius="40"
+                            Grid.Column="0">
+                        <Ellipse >
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/Resources/Чудо Обувь.png"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                    </Border>
+
+                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right"
+                     Grid.Column="2" VerticalAlignment="Center">
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+
+                            <TextBlock Text="Имя пользователя:" FontSize="15" 
+                        FontFamily="Calibri" Visibility="Visible"
+                        Name="userNameTB" VerticalAlignment="Center"/>
+
+                            <TextBlock Text="{Binding userName}" VerticalAlignment="Center"
+                         FontSize="15" FontFamily="Calibri"/>
+
+                            <TextBlock Text="Роль:" VerticalAlignment="Center"
+                        FontSize="15" FontFamily="Calibri"
+                        Margin="10 0 0 0" Visibility="Visible"
+                        Name="userRoleTB"/>
+
+                            <TextBlock Text="{Binding userRole}" VerticalAlignment="Center"
+                        FontSize="15" FontFamily="Calibri"/>
+                        </StackPanel>
+
+                        <Button Content="Назад" Margin="10 0" 
+                     Width="150" Height="50" 
+                     Click="BackPage_Click"/>
+
+                        <Button Content="Вернуть пользователей" Margin="10 0"
+                                Width="150" Height="50"
+                                Click="Button_Click" />
+                    </WrapPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1">
+
+                <DataGrid Name="dataGridMain" VirtualizingPanel.ScrollUnit="Pixel"
+                          AutoGenerateColumns="False" CanUserAddRows="False"
+                          GridLinesVisibility="None" SelectionChanged="dataGridMain_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Binding="{Binding fio}" FontFamily="Calibri"
+                                            FontSize="15" Header="ФИО"
+                                            Width="*"/>
+                        <DataGridTextColumn Binding="{Binding orderDate}" FontFamily="Calibri"
+                                            FontSize="15" Header="Дата"
+                                            Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <DataGrid Grid.Row="1" Name="dataGridCatalog" Visibility="Collapsed"
+           AutoGenerateColumns="False" CanUserAddRows="False"
+           GridLinesVisibility="None" SelectionChanged="dataGridMain_SelectionChanged"
+           VirtualizingPanel.ScrollUnit="Pixel">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+
+                                        <Border HorizontalAlignment="Left" Width="80" 
+                                 Height="80" BorderThickness="1" 
+                                 BorderBrush="Black" CornerRadius="30"
+                                 Grid.Column="0">
+                                            <Image Source="{Binding imageSource}" Width="55" Height="55"/>
+                                        </Border>
+
+
+                                        <Grid Grid.Column="1" >
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="50 0 0 0">
+                                                    <TextBlock Text="{Binding manufactire}" FontSize="15" 
+                                            FontFamily="Calibri"/>
+
+                                                    <TextBlock Text="|" Margin="5 0"/>
+
+                                                    <TextBlock Text="{Binding nameProduct}" FontSize="15" 
+                                            FontFamily="Calibri"/>
+
+                                                </StackPanel>
+
+
+                                                <StackPanel Margin="20 0 0 0">
+                                                    <TextBlock Text="{Binding categoriy}" FontSize="15" 
+                                               FontFamily="Calibri"/>
+
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="Количество: " FontSize="15" 
+                                                    FontFamily="Calibri"/>
+
+                                                        <TextBlock Text="{Binding quantity}" FontSize="15" 
+                                                        FontFamily="Calibri"/>
+                                                    </StackPanel>
+
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="Состав: " FontSize="15" 
+                                                     FontFamily="Calibri"/>
+
+                                                        <TextBlock Text="{Binding structure}" FontSize="15" 
+                                                FontFamily="Calibri"/>
+                                                    </StackPanel>
+
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Text="{Binding price}" FontSize="15" 
+                                    FontFamily="Calibri" VerticalAlignment="Center"
+                                    HorizontalAlignment="Center" Foreground="Green"
+                                    Grid.Column="2"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

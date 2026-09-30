@@ -35,23 +35,26 @@ namespace MiracleShoe.Pages
             string login = log.Text;
 
             var user = await context.Users
-                .Include(x => x.Role)
-                .Select(x => new UserData
-                {
-                    id = x.Id,
-                    surname = x.Surname,
-                    name = x.Name,
-                    patronymic = x.Patronymic,
-                    roleId = x.RoleId,
-                    roleName = x.Role.Role1
-                }).FirstOrDefaultAsync();
+               .Where(x => x.Login == login)
+               .Select(x => new UserData
+               {
+                   id = x.Id,
+                   surname = x.Surname,
+                   name = x.Name,
+                   patronymic = x.Patronymic,
+                   roleId = x.RoleId,
+                   roleName = x.Role.Role1
+               }).FirstOrDefaultAsync();
 
             if (user != null)
             {
                 User.Instance.SetUserData(user);
                 Navigate.mainFrame.Navigate(new ShoeСatalog());
             }
-            Navigate.mainFrame.Navigate(new ShoeСatalog());
+            else
+            {
+                Navigate.mainFrame.Navigate(new ShoeСatalog());
+            }
         }
     }
 }

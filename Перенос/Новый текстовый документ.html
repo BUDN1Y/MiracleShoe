@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Оформление заказа — MiracleShoe</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #222;
+            padding: 20px;
+        }
+
+        /* ── Шапка с ФИО и ролью (правый верхний угол) ── */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .logo { font-weight: bold; font-size: 18px; color: #2c3e50; }
+        .user-info { font-size: 14px; color: #555; }
+        .user-info .role { color: #888; margin-left: 8px; }
+
+        /* ── Карточка товара ── */
+        .product-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 24px;
+            max-width: 900px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 28px;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 320px;
+            border-radius: 8px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .product-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .product-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .product-manufacturer {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .product-meta {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            row-gap: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        .product-meta .label { color: #888; }
+        .product-meta .value { color: #222; }
+
+        .product-price {
+            font-size: 26px;
+            font-weight: bold;
+            color: #c0392b;
+            margin: 12px 0;
+        }
+        .product-price .old-price {
+            font-size: 16px;
+            color: #999;
+            text-decoration: line-through;
+            margin-left: 10px;
+            font-weight: normal;
+        }
+
+        .product-description {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 12px;
+        }
+
+        /* ── Форма выбора размера и количества ── */
+        .order-form {
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        select, input[type="number"] {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            min-width: 120px;
+            background: #fff;
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        /* ── Кнопки ── */
+        .buttons {
+            margin-top: 24px;
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: #27ae60;
+            color: #fff;
+        }
+        .btn-primary:hover { background: #219150; }
+
+        .btn-secondary {
+            background: #ecf0f1;
+            color: #333;
+        }
+        .btn-secondary:hover { background: #d5dbdb; }
+
+        /* ── Предупреждение для гостя ── */
+        .guest-warning {
+            background: #fff3cd;
+            border-left: 4px solid #f39c12;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #856404;
+            margin-bottom: 16px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* ── Подсветка "мало" ── */
+        .stock-low { color: #e74c3c; font-weight: 600; }
+        .stock-many { color: #27ae60; font-weight: 600; }
+
+        /* ── Адаптив ── */
+        @media (max-width: 720px) {
+            .product-card {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка: логотип + ФИО и роль пользователя -->
+    <div class="top-bar">
+        <div class="logo">MiracleShoe</div>
+        <div class="user-info">
+            Иванов Иван Иванович <span class="role">(Клиент)</span>
+        </div>
+    </div>
+
+    <!-- Предупреждение (если гость) — показывать условно -->
+    <!-- <div class="guest-warning">
+        ⚠ У вас нет прав для оформления заказа. Чтобы оформить заказ, авторизуйтесь.
+    </div> -->
+
+    <!-- Карточка товара -->
+    <div class="product-card">
+
+        <!-- Изображение -->
+        <div class="product-image">
+            <img src="Resources/IMG_191205.png" alt="Кроссовки Nike Air Max">
+        </div>
+
+        <!-- Информация и форма заказа -->
+        <div>
+            <div class="product-title">Кроссовки Nike Air Max</div>
+            <div class="product-manufacturer">Nike</div>
+
+            <div class="product-meta">
+                <div class="label">Категория:</div>
+                <div class="value">Мужская обувь</div>
+
+                <div class="label">Состав:</div>
+                <div class="value">Кожа, текстиль, резина</div>
+
+                <div class="label">Наличие:</div>
+                <div class="value"><span class="stock-many">много</span></div>
+            </div>
+
+            <div class="product-price">
+                8 500 ₽
+                <span class="old-price">11 333 ₽</span>
+            </div>
+
+            <div class="product-description">
+                Классические кроссовки с амортизацией Air Max. 
+                Подходят для повседневной носки и лёгких тренировок. 
+                Дышащий верх, надёжная фиксация стопы.
+            </div>
+
+            <!-- Форма выбора размера и количества -->
+            <div class="order-form">
+                <div class="form-group">
+                    <label for="size">Размер</label>
+                    <select id="size">
+                        <option value="">— выберите —</option>
+                        <option value="40">40</option>
+                        <option value="41">41</option>
+                        <option value="42">42</option>
+                        <option value="43">43</option>
+                        <option value="44">44</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Количество</label>
+                    <input type="number" id="quantity" min="1" max="10" value="1">
+                </div>
+            </div>
+
+            <!-- Кнопки -->
+            <div class="buttons">
+                <button class="btn-primary">Добавить в заказ</button>
+                <button class="btn-secondary">← Назад к каталогу</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

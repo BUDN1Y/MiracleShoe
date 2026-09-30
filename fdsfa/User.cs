@@ -26,14 +26,14 @@ namespace MiracleShoe
             } 
         }
 
-        private UserData _user;
+        private UserData? _user;
 
         private User()
         {
             _user = new UserData();
         }
 
-        public UserData GetUserData()
+        public UserData? GetUserData()
         {
             return _user;
         }
@@ -41,6 +41,11 @@ namespace MiracleShoe
         public void SetUserData(UserData data)
         {
             _user = data;
+        }
+
+        public void DeleteUser()
+        {
+            _user = null;
         }
     }
 }
