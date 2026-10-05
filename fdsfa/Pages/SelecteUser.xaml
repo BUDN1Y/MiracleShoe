@@ -6,88 +6,31 @@
       xmlns:local="clr-namespace:MiracleShoe.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="SelecteUser">
+      Title="SelecteUser" FontFamily="Calibri">
 
     <Grid>
         <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
+            <DataGrid Name="dataGridMain"
+                      AutoGenerateColumns="False" CanUserAddRows="False"
+                      GridLinesVisibility="None" SelectionChanged="dataGridMain_SelectionChanged"
+                      Focusable="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ФИО" Width="*" 
+                                        FontSize="15">
+                        <DataGridTextColumn.Binding>
+                            <MultiBinding StringFormat="{}{0} {1} {2}">
+                                <Binding Path="name"/>
+                                <Binding Path="surname"/>
+                                <Binding Path="patronymic"/>
+                            </MultiBinding>
+                        </DataGridTextColumn.Binding>
+                    </DataGridTextColumn>
 
-            <Border Padding="10" Background="#D2F6E7"
-         Grid.Row="0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition  Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                    </Grid.ColumnDefinitions>
-
-                    <!--Иконка-->
-                    <Border HorizontalAlignment="Left" Width="80" 
-         Height="80" BorderThickness="1" 
-         BorderBrush="Black" CornerRadius="40"
-         Grid.Column="0">
-                        <Ellipse >
-                            <Ellipse.Fill>
-                                <ImageBrush ImageSource="/Resources/Чудо Обувь.png"/>
-                            </Ellipse.Fill>
-                        </Ellipse>
-                    </Border>
-
-                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right"
-                 Grid.Column="2" VerticalAlignment="Center">
-
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-
-                            <TextBlock Text="Имя пользователя:" FontSize="15" 
-                    FontFamily="Calibri" Visibility="Visible"
-                    Name="userNameTB" VerticalAlignment="Center"/>
-
-                            <TextBlock Text="{Binding userName}" VerticalAlignment="Center"
-                     FontSize="15" FontFamily="Calibri"/>
-
-                            <TextBlock Text="Роль:" VerticalAlignment="Center"
-                    FontSize="15" FontFamily="Calibri"
-                    Margin="10 0 0 0" Visibility="Visible"
-                    Name="userRoleTB"/>
-
-                            <TextBlock Text="{Binding userRole}" VerticalAlignment="Center"
-                    FontSize="15" FontFamily="Calibri"/>
-                        </StackPanel>
-
-                        <Button Content="Назад" Margin="10 0" 
-                 Width="150" Height="50" 
-                 Click="BackPage_Click" Grid.Column="2"/>
-                    </WrapPanel>
-                </Grid>
-            </Border>
-
-            <Grid Grid.Row="1">
-
-                <DataGrid Name="dataGridMain"
-                          AutoGenerateColumns="False" CanUserAddRows="False"
-                          GridLinesVisibility="None" SelectionChanged="dataGridMain_SelectionChanged"
-                          VirtualizingPanel.ScrollUnit="Pixel">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="ФИО" Width="*" 
-                                            FontFamily="Calibri" FontSize="15">
-                            <DataGridTextColumn.Binding>
-                                <MultiBinding StringFormat="{}{0} {1} {2}">
-                                    <Binding Path="name"/>
-                                    <Binding Path="surname"/>
-                                    <Binding Path="patronymic"/>
-                                </MultiBinding>
-                            </DataGridTextColumn.Binding>
-                        </DataGridTextColumn>
-
-                        <DataGridTextColumn Header="Роль" Width="*" 
-                                            FontFamily="Calibri" FontSize="15"
-                                            Binding="{Binding roleName}"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Grid>
+                    <DataGridTextColumn Header="Роль" Width="*" 
+                                        FontSize="15"
+                                        Binding="{Binding roleName}"/>
+                </DataGrid.Columns>
+            </DataGrid>
         </Grid>
     </Grid>
 </Page>

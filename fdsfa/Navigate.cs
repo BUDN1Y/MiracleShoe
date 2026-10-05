@@ -10,5 +10,6 @@ namespace MiracleShoe
     public class Navigate
     {
         public static Frame mainFrame = null!;
+        public static Frame mainCatalogFrame = null!;
     }
 }

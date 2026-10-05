@@ -9,8 +9,7 @@ namespace MiracleShoe.Models
 {
     public class OrderInfo
     {
-        public int orderId { get; set; }
         public DateOnly? orderDate { get; set; }
-        public int productStockId {  get; set; }
+        public int productId {  get; set; }
     }
 }

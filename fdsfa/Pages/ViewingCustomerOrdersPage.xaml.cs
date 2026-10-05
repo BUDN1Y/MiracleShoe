@@ -24,49 +24,20 @@ namespace MiracleShoe.Pages
     /// <summary>
     /// Логика взаимодействия для ViewingCustomerOrdersPage.xaml
     /// </summary>
-    public partial class ViewingCustomerOrdersPage : Page, INotifyPropertyChanged
+    public partial class ViewingCustomerOrdersPage : Page
     {
-        private string _userName;
-        public string userName
-        {
-            get
-            {
-                return _userName;
-            }
-            set
-            {
-                _userName = value;
-                OnPropertyChanged(nameof(userName));
-            }
-        }
+        string userRole;
 
-        private string _userRole;
-        public string userRole
-        {
-            get
-            {
-                return _userRole;
-            }
-            set
-            {
-                _userRole = value;
-                OnPropertyChanged(nameof(userRole));
-            }
-        }
         MiracleShoeDbContext context = new MiracleShoeDbContext();
         List<DataGridOrdersUser> ordersUsersData = new List<DataGridOrdersUser>();
         List<ProductsStock> catalogs = new List<ProductsStock>();
         List<DataGridCatalogSize> catalogSizes = new List<DataGridCatalogSize>();
-        List<Product> products = new List<Product>();
         DataGridOrdersUser ordersUserData = new DataGridOrdersUser();
 
-
-        UserData? user;
         string puthImage = "/Resources/";
         string puthImageError = "/Resources/picture.png";
         bool isSeeOrdersUser = false;
         bool isDeleteOrder = false;
-        bool isAdmin = false;
         bool isEditDate = false;
         bool isDoubleChallenge = false;
 
@@ -76,29 +47,22 @@ namespace MiracleShoe.Pages
         {
             InitializeComponent();
             DataContext = this;
+            User.Instance.currentHeadingPage = "Просмотр заказов";
+            var user = User.Instance.GetUserData();
 
-            user = User.Instance.GetUserData();
-            userName = $"{user.name} {user.surname} {user.patronymic}";
-            userRole = user.roleName;
+            if (user != null)
+            {
+                userRole = user.roleName;
+            }
+
             if (userRole == "Администратор")
             {
-                isAdmin = true;
-
                 panelAdminStart.Visibility = Visibility.Visible;
             }
 
             GetDataUserOrders();
 
-
-
-
         }
-
-        private void OnPropertyChanged(string propertyName)
-        {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-        }
-
         private async void GetDataUserOrders()
         {
             ordersUsersData = await context.Orders
@@ -113,15 +77,18 @@ namespace MiracleShoe.Pages
                     quntity = x.Select(o => o.Quantity).ToList()
                 }).ToListAsync();
 
-            catalogs = await context.ProductsStocks.Include(x => x.Sizes).Include(x => x.Orders).ToListAsync();
-            products = await context.Products.Include(x => x.Category).Include(x => x.SubCategory).Include(x => x.Manufacturer).ToListAsync();
+            catalogs = await context.ProductsStocks.Include(x => x.Sizes)
+                                                    .Include(x => x.Orders)
+                                                   .Include(x => x.Product)
+                                                   .ThenInclude(p => p.Category)
+                                                   .Include(x => x.Product)
+                                                   .ThenInclude(p => p.Manufacturer)
+                                                   .Include(x => x.Product)
+                                                   .ThenInclude(p => p.SubCategory)
+                                                   .ToListAsync();
+
 
             dataGridMain.ItemsSource = ordersUsersData.OrderBy(x => x.orderDate);
-        }
-
-        private void BackPage_Click(object sender, RoutedEventArgs e)
-        {
-            Navigate.mainFrame.GoBack();
         }
 
         private async void dataGridMain_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -139,9 +106,6 @@ namespace MiracleShoe.Pages
                 {
                     ordersUserData = selectedItem;
                     panelAdminEnd.Visibility = Visibility.Visible;
-
-
-
                 }
                 else if (isDeleteOrder)
                 {
@@ -185,7 +149,6 @@ namespace MiracleShoe.Pages
 
 
 
-
                     if (ordersUserData != null)   //что бы случайно не нажать по пустому месту
                     {
                         var el = catalogs.Where(x => ordersUserData.productSockId.Any(y => y == x.Id)).ToList();
@@ -201,9 +164,6 @@ namespace MiracleShoe.Pages
                     {
                         return;
                     }
-
-
-
 
                     catalogSizes = catalogs.Where(x => idsProductStoc.Any(y => y == x.Id)).Select(x => new DataGridCatalogSize
                     {
@@ -241,30 +201,29 @@ namespace MiracleShoe.Pages
 
                     int stockProductId = selectedItem.productsStocksId;
 
-         
+
                     int deleteIndex = ordersUserData.productSockId.FindIndex(x => x == stockProductId);
                     if (deleteIndex == -1)
                     {
-                        MessageBox.Show("Позиция не найдена", "Ошибка",
-                                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBox.Show("Позиция не найдена", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
                     }
 
                     int orderId = ordersUserData.orderId[deleteIndex];
 
-         
+
                     var product = await context.Orders.FirstAsync(x => x.Id == orderId);
                     context.Orders.Remove(product);
 
-              
+
                     var editProductStock = await context.ProductsStocks
                         .FirstAsync(x => x.Id == product.ProductStockId);
                     editProductStock.AvailableOrder += product.Quantity;
 
-       
+
                     await context.SaveChangesAsync();
 
-     
+
                     ordersUserData.productSockId.RemoveAt(deleteIndex);
                     ordersUserData.orderId.RemoveAt(deleteIndex);
                     ordersUserData.quntity.RemoveAt(deleteIndex);
@@ -276,8 +235,7 @@ namespace MiracleShoe.Pages
                     isDoubleChallenge = false;
                     dataGridCatalog.ItemsSource = catalogSizes;
 
-                    MessageBox.Show("Продукт удалён", "Успех",
-                                    MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show("Продукт удалён", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
         }
@@ -288,11 +246,13 @@ namespace MiracleShoe.Pages
             dataGridCatalog.Visibility = Visibility.Collapsed;
             dataGridMain.ItemsSource = ordersUsersData;
             isSeeOrdersUser = false;
+
+            dataGridMain.UnselectAll();
         }
 
         private void AddOrder_Click(object sender, RoutedEventArgs e)
         {
-            Navigate.mainFrame.Navigate(new SelecteUser());
+            Navigate.mainCatalogFrame.Navigate(new SelecteUser());
         }
 
         private void deleteOrder_Click(object sender, RoutedEventArgs e)
@@ -301,10 +261,9 @@ namespace MiracleShoe.Pages
 
             if (isEditDate)
             {
-                MessageBox.Show("Выключите кнопку изменения даты");
+                MessageBox.Show("Выключите кнопку изменения даты", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-
 
             if (isDeleteOrder)
             {
@@ -317,8 +276,6 @@ namespace MiracleShoe.Pages
                 isDeleteOrder = true;
             }
 
-
-
         }
 
         private void PanelAdminStart_Click(object sender, RoutedEventArgs e)
@@ -327,7 +284,7 @@ namespace MiracleShoe.Pages
 
             if (isDeleteOrder)
             {
-                MessageBox.Show("Выключите кнопку изменения удаления");
+                MessageBox.Show("Выключите кнопку изменения удаления", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -372,7 +329,7 @@ namespace MiracleShoe.Pages
                 }
                 else
                 {
-                    MessageBox.Show("Введите коректную дату");
+                    MessageBox.Show("Введите коректную дату", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
             }
         }

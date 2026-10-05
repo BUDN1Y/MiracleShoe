@@ -28,6 +28,7 @@ namespace MiracleShoe.Pages
         public Authorization()
         {
             InitializeComponent();
+            User.Instance.currentHeadingPage = "Авторизация";
         }
 
         private async void Entry_Click(object sender, RoutedEventArgs e)
@@ -54,6 +55,7 @@ namespace MiracleShoe.Pages
             }
             else
             {
+                User.Instance.DeleteUser();
                 Navigate.mainFrame.Navigate(new ShoeСatalog());
             }
         }

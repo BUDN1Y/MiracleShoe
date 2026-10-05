@@ -25,9 +25,7 @@ namespace MiracleShoe.Pages
     public partial class ProductDesign : Page
     {
         DataGridCatalog _selectedProduct;
-
-        public string userName { get; set; }
-        public string userRole { get; set; }
+       
         public string? categoriy { get; set; }
         public string structure { get; set; }
         public string countText { get; set; }
@@ -45,7 +43,7 @@ namespace MiracleShoe.Pages
         {
             InitializeComponent();
             DataContext = this;
-
+            User.Instance.currentHeadingPage = "Выбор обуви";
             _selectedProduct = selectedProduct;
 
             categoriy = selectedProduct.categoriy;
@@ -57,27 +55,14 @@ namespace MiracleShoe.Pages
             nameProduct = selectedProduct.nameProduct;
             price = selectedProduct.price;
             sizes = selectedProduct.sizes.ToList();
-
-            var userData = User.Instance.GetUserData();
-            userName = $"{userData.name} {userData.surname} {userData.patronymic}";
-            userRole = userData.roleName;
-
-
-
+          
             for (int i = 0; i < sizes.Count; i++)
             {
                 productsSize.Items.Add(sizes[i].size.ToString());
             }
            
         }
-
-        private void BackPage_Click(object sender, RoutedEventArgs e)
-        {
-            ShoeСatalog.ClearFocus();
-            Navigate.mainFrame.GoBack();
-        }
-
-        private void productsSize_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void ProductsSize_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (_isResetting) return;
 
@@ -86,10 +71,10 @@ namespace MiracleShoe.Pages
 
             
             countTwoShoe = sizes.FirstOrDefault(x => x.size == selectedItemSize).availableOrder;
-            //MessageBox.Show($"{countTwoShoe}, {selectedItemSize}");
+
             if (countTwoShoe == 0)
             {
-                MessageBox.Show("К сажелению этот размер закончился");
+                MessageBox.Show("К сажелению этот размер закончился", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                 _isResetting = true;
                 comboBox.SelectedIndex = -1;
                 _isResetting = false;
@@ -103,22 +88,22 @@ namespace MiracleShoe.Pages
             {
                 if (clirnySelectedProduct >= countTwoShoe)
                 {
-                    MessageBox.Show("К сажелению у нас на складе нет столько товаров");
+                    MessageBox.Show("К сажелению у нас на складе нет столько товаров", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
                 else if (clirnySelectedProduct == 0)
                 {
-                    MessageBox.Show("Нельзя выбрать 0");
+                    MessageBox.Show("Нельзя выбрать 0", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
                 else if (clirnySelectedProduct < 0)
                 {
-                    MessageBox.Show("Выберите не отрицательное число");
+                    MessageBox.Show("Выберите не отрицательное число", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
                 int productStockId = _selectedProduct.sizes.First(x => x.size == selectedItemSize).productStockId;
-                MessageBox.Show($"{productStockId}");
+
                 OrdersUserData ordersUserData = new OrdersUserData()
                 {
                     productStockId = productStockId,
@@ -133,18 +118,18 @@ namespace MiracleShoe.Pages
 
                 if (order.Any(x => x.productStockId == productStockId && order.Any(x => x.size == selectedItemSize)))
                 {
-                    MessageBox.Show("У вас этот товар был в заказах этот товар измениться");
+                    MessageBox.Show("У вас этот товар был в заказах этот товар измениться", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
                     OrdersUser.Instance.PutOrdersUser(ordersUserData);                   
                 }
                 else
                 {
                     OrdersUser.Instance.SetOrdersUser(ordersUserData);
                 }
-                MessageBox.Show($"Товар добавлен в заказы!");
+                MessageBox.Show($"Товар добавлен в заказы!", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             else
             {
-                MessageBox.Show("Введите целое число без точек и запятых!!!");
+                MessageBox.Show("Введите целое число без точек и запятых!!!", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
             }
 
         }

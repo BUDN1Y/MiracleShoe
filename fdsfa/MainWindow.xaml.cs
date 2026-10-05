@@ -1,4 +1,7 @@
-﻿using System.Text;
+﻿using Microsoft.Identity.Client;
+using MiracleShoe.Pages; //Возможные проблемы
+using System.ComponentModel;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -8,7 +11,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using MiracleShoe.Pages; //Возможные проблемы
 
 namespace MiracleShoe
 {
@@ -16,11 +18,11 @@ namespace MiracleShoe
     /// Interaction logic for MainWindow.xaml
     /// </summary>
     public partial class MainWindow : Window
-    {
+    {   
         public MainWindow()
         {
             InitializeComponent();
-
+            DataContext = User.Instance;
             Navigate.mainFrame = mainWindow;
             Navigate.mainFrame.Navigate(new Authorization());
         }

@@ -6,189 +6,132 @@
       xmlns:local="clr-namespace:MiracleShoe.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="ViewingCustomerOrdersPage" KeepAlive="False">
-
+      Title="ViewingCustomerOrdersPage" KeepAlive="False"
+      FontFamily="Calibri">
 
     <Grid>
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-            <Border Padding="10" Background="#D2F6E7"
-             Grid.Row="0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition  Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                    </Grid.ColumnDefinitions>
+        <Button Content="Вернуть пользователей" Grid.Row="0"
+                Width="200" HorizontalAlignment="Left"
+                Margin="10" Click="BackUsers_Click"/>
 
-                    <!--Иконка-->
-                    <Border HorizontalAlignment="Left" Width="80" 
-                            Height="80" BorderThickness="1" 
-                            BorderBrush="Black" CornerRadius="40"
-                            Grid.Column="0">
-                        <Ellipse >
-                            <Ellipse.Fill>
-                                <ImageBrush ImageSource="/Resources/Чудо Обувь.png"/>
-                            </Ellipse.Fill>
-                        </Ellipse>
-                    </Border>
+        <Grid Grid.Row="1">
 
-                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right"
-                     Grid.Column="2" VerticalAlignment="Center">
+            <DataGrid Name="dataGridMain" VirtualizingPanel.ScrollUnit="Pixel"
+                      AutoGenerateColumns="False" CanUserAddRows="False"
+                      GridLinesVisibility="None" SelectionChanged="dataGridMain_SelectionChanged"
+                      Focusable="False" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Binding="{Binding fio}"
+                                        FontSize="15" Header="ФИО"
+                                        Width="*" />
+                    <DataGridTextColumn Binding="{Binding orderDate}" 
+                                        FontSize="15" Header="Дата"
+                                        Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
 
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-
-                            <TextBlock Text="Имя пользователя:" FontSize="15" 
-                        FontFamily="Calibri" Visibility="Visible"
-                        Name="userNameTB" VerticalAlignment="Center"/>
-
-                            <TextBlock Text="{Binding userName}" VerticalAlignment="Center"
-                         FontSize="15" FontFamily="Calibri"/>
-
-                            <TextBlock Text="Роль:" VerticalAlignment="Center"
-                        FontSize="15" FontFamily="Calibri"
-                        Margin="10 0 0 0" Visibility="Visible"
-                        Name="userRoleTB"/>
-
-                            <TextBlock Text="{Binding userRole}" VerticalAlignment="Center"
-                        FontSize="15" FontFamily="Calibri"/>
-                        </StackPanel>
-
-                        <Button Content="Назад" Margin="10 0" 
-                     Width="150" Height="50" 
-                     Click="BackPage_Click"/>
-
-                        <Button Content="Вернуть пользователей" Margin="10 0"
-                                Width="150" Height="50"
-                                Click="BackUsers_Click" />
-                    </WrapPanel>
-                </Grid>
-            </Border>
-
-            <Grid Grid.Row="1">
-
-                <DataGrid Name="dataGridMain" VirtualizingPanel.ScrollUnit="Pixel"
-                          AutoGenerateColumns="False" CanUserAddRows="False"
-                          GridLinesVisibility="None" SelectionChanged="dataGridMain_SelectionChanged">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding fio}" FontFamily="Calibri"
-                                            FontSize="15" Header="ФИО"
-                                            Width="*"/>
-                        <DataGridTextColumn Binding="{Binding orderDate}" FontFamily="Calibri"
-                                            FontSize="15" Header="Дата"
-                                            Width="*"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-
-                <DataGrid Grid.Row="1" Name="dataGridCatalog" Visibility="Collapsed"
+            <DataGrid Grid.Row="1" Name="dataGridCatalog" Visibility="Collapsed"
            AutoGenerateColumns="False" CanUserAddRows="False"
            GridLinesVisibility="None" SelectionChanged="dataGridMain_SelectionChanged"
-           VirtualizingPanel.ScrollUnit="Pixel">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn Width="*">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition/>
-                                        </Grid.ColumnDefinitions>
+           VirtualizingPanel.ScrollUnit="Pixel" Focusable="False" 
+                      IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition/>
+                                    </Grid.ColumnDefinitions>
 
 
-                                        <Border HorizontalAlignment="Left" Width="80" 
-                                 Height="80" BorderThickness="1" 
-                                 BorderBrush="Black" CornerRadius="30"
-                                 Grid.Column="0">
-                                            <Image Source="{Binding imageSource}" Width="55" Height="55"/>
-                                        </Border>
+                                    <Border HorizontalAlignment="Left" Width="80" 
+                                            Height="80" BorderThickness="1" 
+                                            BorderBrush="Black" CornerRadius="30"
+                                            Grid.Column="0">
+                                        <Image Source="{Binding imageSource}" Width="55" 
+                                               Height="55"/>
+                                    </Border>
 
 
-                                        <Grid Grid.Column="1" >
-                                            <StackPanel>
-                                                <StackPanel Orientation="Horizontal" Margin="50 0 0 0">
-                                                    <TextBlock Text="{Binding manufactire}" FontSize="15" 
-                                            FontFamily="Calibri"/>
+                                    <Grid Grid.Column="1" >
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="50 0 0 0">
+                                                <TextBlock Text="{Binding manufactire}" FontSize="15" />
 
-                                                    <TextBlock Text="|" Margin="5 0"/>
+                                                <TextBlock Text="|" Margin="5 0"/>
 
-                                                    <TextBlock Text="{Binding nameProduct}" FontSize="15" 
-                                            FontFamily="Calibri"/>
+                                                <TextBlock Text="{Binding nameProduct}" FontSize="15" />
 
-                                                </StackPanel>
-
-
-                                                <StackPanel Margin="20 0 0 0">
-                                                    <TextBlock Text="{Binding categoriy}" FontSize="15" 
-                                               FontFamily="Calibri"/>
-
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="Количество: " FontSize="15" 
-                                                    FontFamily="Calibri"/>
-
-                                                        <TextBlock Text="{Binding quantity}" FontSize="15" 
-                                                        FontFamily="Calibri"/>
-                                                    </StackPanel>
-
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="Состав: " FontSize="15" 
-                                                     FontFamily="Calibri"/>
-
-                                                        <TextBlock Text="{Binding structure}" FontSize="15" 
-                                                FontFamily="Calibri"/>
-                                                    </StackPanel>
-
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="Размер: " FontSize="15" 
-                                                                   FontFamily="Calibri"/>
-
-                                                        <TextBlock Text="{Binding size}" FontSize="15" 
-                                                                   FontFamily="Calibri"/>
-                                                    </StackPanel>
-
-                                                </StackPanel>
                                             </StackPanel>
-                                        </Grid>
-                                    </Grid>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Grid>
 
-            <StackPanel Grid.Row="2" Orientation="Horizontal"
+
+                                            <StackPanel Margin="20 0 0 0">
+                                                <TextBlock Text="{Binding categoriy}" FontSize="15" />
+
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="Количество: " FontSize="15" />
+
+                                                    <TextBlock Text="{Binding quantity}" FontSize="15" />
+                                                </StackPanel>
+
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="Состав: " FontSize="15" />
+
+                                                    <TextBlock Text="{Binding structure}" FontSize="15" />
+                                                </StackPanel>
+
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="Размер: " FontSize="15" />
+
+                                                    <TextBlock Text="{Binding size}" FontSize="15" />
+                                                </StackPanel>
+
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal"
                         Margin="10">
-                
-                <Button Content="Добавить новый заказ" FontFamily="Calibri"
+
+            <Button Content="Добавить новый заказ"
                         FontSize="15" Click="AddOrder_Click"/>
-                
-                <Button Content="Удалить заказ" FontFamily="Calibri"
+
+            <Button Content="Удалить заказ"
                         FontSize="15" Margin="10 0 0 0"
                         Name="deleteOrder" Click="deleteOrder_Click"/>
 
-                <Button Content="Изменить дату" Margin="10 0 0 0"
-                        FontFamily="Calibri" FontSize="15" Name="panelAdminStart" 
-                        Click="PanelAdminStart_Click" Visibility="Collapsed"/>
+            <Button Content="Изменить дату" Margin="10 0 0 0"
+                    FontSize="15" Name="panelAdminStart" 
+                    Click="PanelAdminStart_Click" Visibility="Collapsed"/>
 
-                <StackPanel Orientation="Horizontal" Name="panelAdminEnd"
+            <StackPanel Orientation="Horizontal" Name="panelAdminEnd"
                             Visibility="Collapsed">
-                    <TextBlock Text="Введите новую дату заказа:" FontFamily="Calibri"
+                <TextBlock Text="Введите новую дату заказа:"
                            FontSize="15" Margin="10 0 0 0"
                            VerticalAlignment="Center"/>
 
-                    <TextBox FontFamily="Calibri" FontSize="15"
+                <TextBox FontSize="15"
                          Width="200" Margin="10 0 0 0"
-                             Name="textDateNew"/>
+                         Name="textDateNew"/>
 
-                    <Button FontFamily="Calibri" FontSize="15"
-                            Content="Принять новую дату" Margin="10 0 0 0" Click="PutNewDate_Click"/>
-                </StackPanel>
+                <Button FontSize="15"
+                        Content="Принять новую дату" Margin="10 0 0 0" Click="PutNewDate_Click"/>
             </StackPanel>
-        </Grid>
+        </StackPanel>
     </Grid>
 </Page>

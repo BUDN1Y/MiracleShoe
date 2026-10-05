@@ -16,6 +16,7 @@ namespace MiracleShoe.Models
         public double size { get; set; }
         public double price { get; set; }
         public int countOrderProduct {  get; set; }
-        public string? puthImageProduct {  get; set; }
+        public string? puthImageProduct {  get; set; }    
     }
 }
+

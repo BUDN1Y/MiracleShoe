@@ -25,124 +25,103 @@ namespace MiracleShoe.Pages
     /// </summary>
     public partial class OrdersUserPage : Page
     {
-        public string userName { get; set; }
-        public string userRole { get; set; }
-        public List<OrdersUserData> orders { get; set; }
-        UserData user;
+        List<OrdersUserData> orders;
+        UserData? user;
         UserData? addOrderUser;
         MiracleShoeDbContext context = new MiracleShoeDbContext();
         public OrdersUserPage()
         {
             InitializeComponent();
+            User.Instance.currentHeadingPage = "Сформированые заказ";
             DataContext = this;
 
-            orders = OrdersUser.Instance.GetOrdersUser().ToList();
+            orders = OrdersUser.Instance.GetOrdersUser();
             dataGridMain.ItemsSource = orders;
 
             user = User.Instance.GetUserData();
             addOrderUser = AddOrderUser.Instance.GetUserData();
-            userName = $"{user.name} {user.surname} {user.patronymic}";
-            userRole = $"{user.roleName}";
-        }
-
-        private void BackPage_Click(object sender, RoutedEventArgs e)
-        {
-            ShoeСatalog.ClearFocus();
-            Navigate.mainFrame.GoBack();
-        }
-
-        private void dataGridMain_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            DataGrid dataGrid = (DataGrid)sender;
-            OrdersUserData selectedItem = (OrdersUserData)dataGrid.CurrentItem;
-
-            MessageBoxResult result = MessageBox.Show("Удалить данный товар?", "Подтверждение удаления", MessageBoxButton.YesNo, MessageBoxImage.Question);
-
-            if (result == MessageBoxResult.Yes)
-            {
-                if (orders.Any(x => x.productStockId == selectedItem.productStockId))
-                {
-                    OrdersUser.Instance.DeleteOrdersUser(selectedItem);
-                    MessageBox.Show("Этот товар был удален из заказов");
-                    UpdateDataGrid();
-                }
-                else
-                {
-                    MessageBox.Show("У вас нет такого товара");
-                }
-            }
-            else
-            {
-                return;
-            }
 
         }
+
 
         private async void Order_Click(object sender, RoutedEventArgs e)
         {
-            var allProduct = OrdersUser.Instance.GetOrdersUser();
+            MessageBoxResult result = MessageBox.Show("Потдвердите сформированный саказ", "Подтверждение изменения", MessageBoxButton.YesNo, MessageBoxImage.Question);
 
-            List<Order> orders = new List<Order>();
-
-            var productsStocks = await context.ProductsStocks.ToListAsync();
-
-            foreach (var item in allProduct)
+            if (result == MessageBoxResult.Yes)
             {
-                var stock = productsStocks.FirstOrDefault(x => x.Id == item.productStockId);
+                var allProduct = OrdersUser.Instance.GetOrdersUser();
 
-                if (stock == null)
+                List<Order> orders = new List<Order>();
+
+                var productsStocks = await context.ProductsStocks.ToListAsync();
+
+                foreach (var item in allProduct)
                 {
-                    continue;
+                    var stock = productsStocks.FirstOrDefault(x => x.Id == item.productStockId);
+
+                    if (stock == null)
+                    {
+                        continue;
+                    }
+
+                    if (stock.AvailableOrder - item.countOrderProduct > -1)
+                    {
+                        stock.AvailableOrder -= item.countOrderProduct;
+                    }
+                    else
+                    {
+                        stock.AvailableOrder = 0;
+                    }
                 }
 
-                if (stock.AvailableOrder - item.countOrderProduct > -1)
+                await context.SaveChangesAsync();
+                var orderBasket = await context.Orders.OrderByDescending(o => o.Id).AsNoTracking().FirstOrDefaultAsync();
+                int? number;
+                if (orderBasket == null)
                 {
-                    stock.AvailableOrder -= item.countOrderProduct;
+                    number = 1;
                 }
                 else
                 {
-                    stock.AvailableOrder = 0;
+                    number = orderBasket.OrderBasket + 1;
                 }
-            }
 
-            await context.SaveChangesAsync();
-            var orderBasket = await context.Orders.OrderByDescending(o => o.Id).AsNoTracking().FirstOrDefaultAsync();
-            int? number;
-            if (orderBasket == null)
-            {
-                number = 1;
-            }
-            else
-            {
-                number = orderBasket.OrderBasket + 1;
-            }
-
-            foreach (var item in allProduct)
-            {
-                var el = new Order()
+                foreach (var item in allProduct)
                 {
-                    ProductStockId = item.productStockId,
-                    UserId = (addOrderUser.id == 0) ? user.id : addOrderUser.id,
-                    Quantity = item.countOrderProduct,
-                    OrderDate = DateOnly.FromDateTime(DateTime.Now),
-                    OrderBasket = number
-                };
-                orders.Add(el);
+                    var el = new Order()
+                    {
+                        ProductStockId = item.productStockId,
+                        UserId = (addOrderUser.id == 0) ? user.id : addOrderUser.id,
+                        Quantity = item.countOrderProduct,
+                        OrderDate = DateOnly.FromDateTime(DateTime.Now),
+                        OrderBasket = number
+                    };
+                    orders.Add(el);
+                }
+
+                await context.Orders.AddRangeAsync(orders);
+                await context.SaveChangesAsync();
+
+
+                OrdersUser.Instance.AllDeleteOrdersUser();
+                UpdateDataGrid();
+                MessageBox.Show($"Ваш заказ сформерован!", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
             }
-
-            await context.Orders.AddRangeAsync(orders);
-            await context.SaveChangesAsync();
-
-
-            OrdersUser.Instance.AllDeleteOrdersUser();
-            UpdateDataGrid();
-            MessageBox.Show($"Ваш заказ сформерован!");
+            
         }
 
         private void UpdateDataGrid()
         {
-            orders = OrdersUser.Instance.GetOrdersUser().ToList();
+            orders = OrdersUser.Instance.GetOrdersUser();
             dataGridMain.ItemsSource = orders;
+        }
+
+        private void DeleteAll_Click(object sender, RoutedEventArgs e)
+        {
+            OrdersUser.Instance.AllDeleteOrdersUser();
+            UpdateDataGrid();
+            MessageBox.Show("Успешно отказались", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }

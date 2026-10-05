@@ -25,18 +25,13 @@ namespace MiracleShoe.Pages
     /// </summary>
     public partial class SelecteUser : Page
     {
-        public string userName { get; set; }
-        public string userRole { get; set; }
-
         MiracleShoeDbContext context = new MiracleShoeDbContext();
 
         public SelecteUser()
         {
             InitializeComponent();
-            DataContext = this;
-            var user = User.Instance.GetUserData();
-            userName = $"{user.name} {user.surname} {user.patronymic}";
-            userRole = user.roleName;
+            User.Instance.currentHeadingPage = "Выбор пользователя";
+            DataContext = this;      
             GetUsers();
         }
 
@@ -52,11 +47,6 @@ namespace MiracleShoe.Pages
             }).ToListAsync();
 
             dataGridMain.ItemsSource = users.OrderBy(x => x.roleName);
-        }
-
-        private void BackPage_Click(object sender, RoutedEventArgs e)
-        {
-            Navigate.mainFrame.GoBack();
         }
 
         private void dataGridMain_SelectionChanged(object sender, SelectionChangedEventArgs e)
